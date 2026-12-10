@@ -11,4 +11,3 @@ The executor rechecks claim ownership after awaiting audit and caps execution ti
 
 Memory is non-durable, one process, no capacity eviction. Use completed TTL and a bounded application workload; unresolved records require operator attention. Distributed persistence deliberately deferred. Core has zero external runtime imports; adapter uses a type-only public import.
 
-Learning UI (ui/, not published): a dependency-free Node HTTP server on 127.0.0.1 holds one shared in-memory store and a synthetic refund ledger, and drives the public IdempotencyExecutor. Static page plus JSON endpoints; docs served from a fixed allowlist of repository Markdown files. Rejects non-loopback Host/Origin headers, non-JSON POSTs and oversized bodies; sends a strict CSP; logs nothing. Operator actions use the same inspect-then-token/version path as production recovery. It is a teaching aid with synthetic data, never a production admin console.

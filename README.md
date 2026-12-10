@@ -62,15 +62,6 @@ npm run example
 
 [The example](examples/refund-agent.ts) executes two real OpenLoops `AgentAction` instances against a synthetic refund Tool, with different sessions and one operation ID. Both receive the same receipt; the refund counter is one. It needs no model/API key, database or payment account. It exercises the tool/action layer after approval, not a full LLM-driven `Agent.run`.
 
-## Interactive guide (no coding needed)
-
-```sh
-npm ci --ignore-scripts
-npm run ui        # then open http://127.0.0.1:4173
-```
-
-A local page with three tabs: a plain-English explanation, a live simulator where you can double-send fake refunds, crash the fake backend and play operator, and every document in this repository rendered in one place. It runs the real executor with synthetic data, binds to loopback only, makes no outbound network calls, and is a developer aid that is not part of the published package. Use `--port <n>` after `--` if 4173 is taken (`npm run ui -- --port 4200`).
-
 ## API
 
 | Export | Purpose |
@@ -141,6 +132,6 @@ npm run verify:package
 
 Node's built-in test runner avoids another testing dependency. Test/demo runtime uses Node permission mode, reads only this repository; synthetic tests make no network calls (Node permission mode does not block network access). `skipLibCheck` avoids rechecking upstream declaration implementation details; our code, public usage and packed consumer compile in strict mode. The library introduces no `any`.
 
-[Interactive guide](#interactive-guide-no-coding-needed) · [Specifications](specs/requirements.md) · [framework analysis](docs/openloops-analysis.md) · [architecture](docs/architecture.md) · [security](SECURITY.md) · [release guide](docs/publishing.md).
+[Specifications](specs/requirements.md) · [framework analysis](docs/openloops-analysis.md) · [architecture](docs/architecture.md) · [security](SECURITY.md) · [release guide](docs/publishing.md).
 
 MIT licensed. Source: [dev-markangeloatienza/loop-idempotency](https://github.com/dev-markangeloatienza/loop-idempotency). 0.1.0 has no provenance attestation. 0.1.1 has one, linking the published tarball to this repository's tag `v0.1.1` and commit `a6834ef`. Check the npm page of the version you install for its provenance details.

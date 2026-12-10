@@ -1,6 +1,6 @@
 # LoopIdempotency
 
-Small TypeScript npm package adding business-operation idempotency to public OpenLoops tools. PROJECT.md is the brief; specs/ is the implementation source of truth. Keep changes focused on the MVP.
+Small TypeScript npm package adding business-operation idempotency to public OpenLoops tools. specs/ is the implementation source of truth. Keep changes focused on the MVP.
 
 Architecture: src/core executor/HMAC canonical JSON; src/stores atomic interface and one-process memory; src/adapters public Tool wrapper; tests and synthetic example. Read docs/openloops-analysis.md and node_modules/openloops/docs/integration-guide.md before changing integration. Use only public exports.
 

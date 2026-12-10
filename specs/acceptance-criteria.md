@@ -11,5 +11,4 @@
 | FR-008 | Expected-version reconciliation required; retry only after explicit failed release. |
 | FR-009 | Events contain only allowlisted fields; audit failure surfaces and never permits duplication. |
 | FR-010 | Synthetic real-package refund replay produces one refund; no external infrastructure. |
-| DOC-001 | UI tests (real HTTP, loopback): replay keeps refund count at one; conflict, blocked, tenant isolation, unknown, confirmed-failure and operator recovery behave as documented; foreign Host/Origin and path traversal rejected; packed package contains no UI files. |
 | NFR-001..003 | Typecheck, tests, build, packed consumer import + declarations, npm audit/signature results recorded. |

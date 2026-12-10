@@ -1,6 +1,6 @@
 {
   "name": "loop-idempotency",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Tenant-scoped execution protection for OpenLoops tools",
   "type": "module",
   "license": "MIT",
@@ -38,7 +38,6 @@
     "build": "node scripts/clean.mjs dist && tsc -p tsconfig.json",
     "test": "node scripts/clean.mjs .build && tsc -p tsconfig.test.json && node --permission --allow-fs-read=. --test --experimental-test-isolation=none .build/tests/*.test.js",
     "example": "tsc -p tsconfig.test.json && node --permission --allow-fs-read=. .build/examples/refund-agent.js",
-    "ui": "tsc -p tsconfig.test.json && node --permission --allow-fs-read=. .build/ui/server.js",
     "verify:package": "node scripts/verify-package.mjs",
     "check": "npm run typecheck && npm test && npm run build && npm run verify:package"
   },

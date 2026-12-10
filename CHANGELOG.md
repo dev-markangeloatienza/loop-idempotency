@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2 — 2026-12-11
+- Removed the local learning UI and its tests; trimmed docs and specs to the package itself. No library code or API changes.
+
 ## 0.1.1 — 2026-12-11
 - Release-process only; no code or API changes from 0.1.0. First version published by the GitHub Actions OIDC trusted-publisher workflow, which attached npm provenance. Verified through the registry attestations API: SLSA provenance v1, built by GitHub-hosted Actions from `refs/tags/v0.1.1` at commit `a6834ef`, subject matching the published tarball.
 - README and docs now describe the published state and repository links.
