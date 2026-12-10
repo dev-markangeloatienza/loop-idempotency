@@ -11,4 +11,5 @@
 - [x] Run final checks and record actual results.
 - [x] Learning UI (DOC-001): implemented, tested (10 HTTP tests), documented; `npm run check` passes (36 tests, packed consumer verified, no UI files in the package).
 - [x] Release prep (2026-12-11): repository metadata set, `npm run check` re-run, `npm audit` (0 vulnerabilities) and `npm audit signatures` (220 verified signatures, 54 attestations) re-run, first commit and local `v0.1.0` tag created.
-- [ ] USER APPROVAL REQUIRED: public repository creation/push, npm release and public links. Remote is configured; nothing is pushed or published.
+- [x] Owner-approved (2026-12-10/11): `main` pushed to GitHub, CI green; `npm-release` environment configured; 0.1.0 published to npm by the owner (bootstrap, no provenance).
+- [ ] Configure npm trusted publisher, then release the next version via the OIDC workflow and verify provenance on the npm page.

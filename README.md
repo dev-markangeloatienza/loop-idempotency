@@ -2,11 +2,11 @@
 
 Tenant-scoped execution protection for OpenLoops tools. Repeated agent runs can attempt the same refund or order more than once. This package atomically claims a business operation, replays its completed result, rejects conflicting inputs, and keeps uncertain outcomes blocked for reconciliation.
 
-**MVP:** one-process in-memory storage. No restart-safe or distributed guarantee. No exactly-once guarantee across external services. Release 0.1.0 is prepared and tagged locally; it is not yet pushed or published.
+**MVP:** one-process in-memory storage. No restart-safe or distributed guarantee. No exactly-once guarantee across external services. Version 0.1.0 is [on npm](https://www.npmjs.com/package/loop-idempotency). It was a manual bootstrap publish without provenance.
 
 ## Install
 
-After an approved release:
+From npm:
 
 ```sh
 npm install --ignore-scripts loop-idempotency openloops@0.27.0 nanosaas@0.15.0
@@ -143,4 +143,4 @@ Node's built-in test runner avoids another testing dependency. Test/demo runtime
 
 [Interactive guide](#interactive-guide-no-coding-needed) · [Specifications](specs/requirements.md) · [framework analysis](docs/openloops-analysis.md) · [architecture](docs/architecture.md) · [security](SECURITY.md) · [release guide](docs/publishing.md).
 
-MIT licensed. Intended repository: `dev-markangeloatienza/loop-idempotency`. It is not pushed yet, so no public repository, npm or provenance link is claimed until the approved release exists and has been verified.
+MIT licensed. Source: [dev-markangeloatienza/loop-idempotency](https://github.com/dev-markangeloatienza/loop-idempotency). No provenance badge is claimed: 0.1.0 has none, and a later OIDC-published version must be verified on its npm page first.

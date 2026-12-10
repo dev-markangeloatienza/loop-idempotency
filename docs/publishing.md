@@ -1,8 +1,8 @@
 # Publishing (manual approval required)
 
-**Status (2026-12-11):** `0.1.0` is committed and tagged `v0.1.0` locally, with `origin` set to `https://github.com/dev-markangeloatienza/loop-idempotency.git`. Nothing has been pushed and nothing has been published. Public links are pending. `npm view loop-idempotency` returned 404 on 2026-12-11, so the name looked unclaimed then; that is not a reservation, so re-check right before publishing.
+**Status:** `main` is pushed to `https://github.com/dev-markangeloatienza/loop-idempotency` and CI passed. The GitHub `npm-release` environment is configured. `loop-idempotency@0.1.0` was published to npm on 2026-12-10 from the owner's account as the interactive bootstrap (step 3). Its tarball shasum and `gitHead` (`e23db76`) match the tagged commit, and it has **no provenance attestation**. The local `v0.1.0` tag was deliberately not pushed: the publish workflow would fail because npm never allows republishing a version.
 
-Remaining owner steps, in order: create the empty GitHub repository, push `main` only (no tag yet), configure the npm trusted publisher and the `npm-release` environment (steps 3-5), then push the `v0.1.0` tag, which starts the publish workflow.
+Remaining steps: (a) configure the npm trusted publisher (step 4) and confirm it in npm package Settings, (b) bump to the next version (for example 0.1.1) in package.json, the lockfile and CHANGELOG, (c) tag `v<version>` and push it, approve the `npm-release` deployment, then (d) verify provenance on the npm page (step 7).
 
 1. Obtain explicit owner approval for public GitHub creation/push and npm publication. Choose the real repository and available package name; update package metadata, docs and package-verification assertions if renamed.
 2. Done: package.json `repository`, `homepage` and `bugs` point at `dev-markangeloatienza/loop-idempotency`. The release guard intentionally fails if the URL does not match the GitHub repository running the workflow, so update it if you use a different owner or repo. Review the public file set before pushing.
