@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-11
+- Release-process only; no code or API changes from 0.1.0. First version published by the GitHub Actions OIDC trusted-publisher workflow, which is intended to attach npm provenance. The attestation is verified on the npm page after publishing, not assumed.
+- README and docs now describe the published state and repository links.
+
 ## 0.1.0 — 2026-12-10 (first publish: interactive bootstrap, no provenance attestation)
 - Public OpenLoops Tool adapter with business-operation replay and payload conflicts.
 - Atomic in-memory claims, conservative states, leases and explicit reconciliation.
