@@ -1,10 +1,12 @@
 # Publishing (manual approval required)
 
-**Status:** `loop-idempotency@0.1.0` was published interactively from the owner's account on 2026-12-10 (bootstrap, no provenance). `loop-idempotency@0.1.1` was published by the GitHub Actions OIDC workflow (`latest`). Verified via the npm registry attestations API: SLSA provenance v1, GitHub-hosted builder, source `dev-markangeloatienza/loop-idempotency` at `refs/tags/v0.1.1`, commit `a6834ef`, subject matching the published tarball. The npm page badge itself has not been viewed by the assistant. The local `v0.1.0` tag was never pushed because npm cannot republish a version.
+**Status:** `loop-idempotency@0.1.0` was published interactively from the owner's account on 2026-12-10 (bootstrap, no provenance). `loop-idempotency@0.1.1` and `0.1.2` were published by the GitHub Actions OIDC workflow (`latest` is 0.1.2). Verified via the npm registry attestations API: SLSA provenance v1, GitHub-hosted builder, source `dev-markangeloatienza/loop-idempotency`; 0.1.1 at `refs/tags/v0.1.1` / commit `a6834ef`, 0.1.2 at `refs/tags/v0.1.2` / commit `6efea1b`. The npm page badge itself has not been viewed by the assistant. The local `v0.1.0` tag was never pushed because npm cannot republish a version.
 
 First-release problems found and fixed (check these first if a release fails):
 - **Environment deployment rule:** "Tag ... is not allowed to deploy to npm-release". The `v*` rule had been saved as a *branch* rule ("applies to 0 branches"). Re-create it with ref type **Tag**.
 - **`403 ... OIDC permission denied for this action`:** the npm trusted publisher had only the **npm stage publish** permission. The workflow publishes directly, so the entry needs direct-publish permission.
+- **Deployment tag rule must be a wildcard:** a rule for the exact tag `v0.1.1` rejected `v0.1.2`. Use the pattern `v*`, type Tag.
+- The registry can take a minute or more after a successful publish to list the version and serve its attestation; poll before concluding it failed.
 - A failed attempt can still write a signed provenance statement to the public Sigstore log even though nothing is published. Only the registry attestation for a published version counts.
 
 Next release: bump package.json, lockfile and CHANGELOG, run the checks, tag `v<version>` and push the tag, then approve the `npm-release` deployment.

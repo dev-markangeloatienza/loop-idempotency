@@ -12,3 +12,4 @@
 - [x] Release prep (2026-12-11): repository metadata set, `npm run check` re-run, `npm audit` (0 vulnerabilities) and `npm audit signatures` (220 verified signatures, 54 attestations) re-run, first commit and local `v0.1.0` tag created.
 - [x] Owner-approved (2026-12-10/11): `main` pushed to GitHub, CI green; `npm-release` environment configured; 0.1.0 published to npm by the owner (bootstrap, no provenance).
 - [x] npm trusted publisher configured; 0.1.1 released via the OIDC workflow (2026-12-11); SLSA provenance attestation verified through the registry attestations API (npm page badge not viewed).
+- [x] 0.1.2 (UI and extras removed) released via the OIDC workflow; provenance verified via the registry attestations API.
