@@ -1,8 +1,13 @@
 # Publishing (manual approval required)
 
-**Status:** `main` is pushed to `https://github.com/dev-markangeloatienza/loop-idempotency` and CI passed. The GitHub `npm-release` environment is configured. `loop-idempotency@0.1.0` was published to npm on 2026-12-10 from the owner's account as the interactive bootstrap (step 3). Its tarball shasum and `gitHead` (`e23db76`) match the tagged commit, and it has **no provenance attestation**. The local `v0.1.0` tag was deliberately not pushed: the publish workflow would fail because npm never allows republishing a version.
+**Status:** `loop-idempotency@0.1.0` was published interactively from the owner's account on 2026-12-10 (bootstrap, no provenance). `loop-idempotency@0.1.1` was published by the GitHub Actions OIDC workflow (`latest`). Verified via the npm registry attestations API: SLSA provenance v1, GitHub-hosted builder, source `dev-markangeloatienza/loop-idempotency` at `refs/tags/v0.1.1`, commit `a6834ef`, subject matching the published tarball. The npm page badge itself has not been viewed by the assistant. The local `v0.1.0` tag was never pushed because npm cannot republish a version.
 
-Remaining steps: (a) configure the npm trusted publisher (step 4) and confirm it in npm package Settings, (b) bump to the next version (for example 0.1.1) in package.json, the lockfile and CHANGELOG, (c) tag `v<version>` and push it, approve the `npm-release` deployment, then (d) verify provenance on the npm page (step 7).
+First-release problems found and fixed (check these first if a release fails):
+- **Environment deployment rule:** "Tag ... is not allowed to deploy to npm-release". The `v*` rule had been saved as a *branch* rule ("applies to 0 branches"). Re-create it with ref type **Tag**.
+- **`403 ... OIDC permission denied for this action`:** the npm trusted publisher had only the **npm stage publish** permission. The workflow publishes directly, so the entry needs direct-publish permission.
+- A failed attempt can still write a signed provenance statement to the public Sigstore log even though nothing is published. Only the registry attestation for a published version counts.
+
+Next release: bump package.json, lockfile and CHANGELOG, run the checks, tag `v<version>` and push the tag, then approve the `npm-release` deployment.
 
 1. Obtain explicit owner approval for public GitHub creation/push and npm publication. Choose the real repository and available package name; update package metadata, docs and package-verification assertions if renamed.
 2. Done: package.json `repository`, `homepage` and `bugs` point at `dev-markangeloatienza/loop-idempotency`. The release guard intentionally fails if the URL does not match the GitHub repository running the workflow, so update it if you use a different owner or repo. Review the public file set before pushing.

@@ -143,4 +143,4 @@ Node's built-in test runner avoids another testing dependency. Test/demo runtime
 
 [Interactive guide](#interactive-guide-no-coding-needed) · [Specifications](specs/requirements.md) · [framework analysis](docs/openloops-analysis.md) · [architecture](docs/architecture.md) · [security](SECURITY.md) · [release guide](docs/publishing.md).
 
-MIT licensed. Source: [dev-markangeloatienza/loop-idempotency](https://github.com/dev-markangeloatienza/loop-idempotency). 0.1.0 has no provenance attestation. Check the npm page of the version you install for its provenance details.
+MIT licensed. Source: [dev-markangeloatienza/loop-idempotency](https://github.com/dev-markangeloatienza/loop-idempotency). 0.1.0 has no provenance attestation. 0.1.1 has one, linking the published tarball to this repository's tag `v0.1.1` and commit `a6834ef`. Check the npm page of the version you install for its provenance details.
