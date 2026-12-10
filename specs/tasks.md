@@ -1,0 +1,14 @@
+# Tasks
+- [x] Inspect workspace and PROJECT.md.
+- [x] Verify dependency tarballs, source mapping, scripts, advisories and signatures; record limits.
+- [x] Document verified OpenLoops lifecycle and extension point.
+- [x] Establish constitution, requirements, design and acceptance criteria before implementation.
+- [x] Implement canonical HMAC keys, state/store and conservative executor.
+- [x] Implement public Tool adapter and synthetic integration.
+- [x] Test critical concurrency, failure, recovery, privacy and package paths.
+- [x] Prepare docs, persistent instructions and release workflows.
+- [x] Obtain independent Claude review, evaluate findings and fix verified issues.
+- [x] Run final checks and record actual results.
+- [x] Learning UI (DOC-001): implemented, tested (10 HTTP tests), documented; `npm run check` passes (36 tests, packed consumer verified, no UI files in the package).
+- [x] Release prep (2026-12-11): repository metadata set, `npm run check` re-run, `npm audit` (0 vulnerabilities) and `npm audit signatures` (220 verified signatures, 54 attestations) re-run, first commit and local `v0.1.0` tag created.
+- [ ] USER APPROVAL REQUIRED: public repository creation/push, npm release and public links. Remote is configured; nothing is pushed or published.

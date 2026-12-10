@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoopIdempotency guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>LoopIdempotency</h1>
+    <p>A guard that stops an AI agent from doing the same real-world action twice</p>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#start" data-tab="start">1. Start here</a>
+    <a href="#try" data-tab="try">2. Try it live</a>
+    <a href="#docs" data-tab="docs">3. Full documentation</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ START HERE ============ -->
+<section id="tab-start" class="tab" hidden>
+  <div class="prose">
+    <p class="lead">You do not need to know any of the jargon. This page explains what the project does in plain English, lets you try it with fake refunds, and holds all the technical documents in one place.</p>
+
+    <h2>The problem</h2>
+    <p>An AI agent can use <strong>tools</strong>, for example a tool called <code>issue_refund</code>. Agents get retried. A network call times out, a session restarts, or two copies of the agent react to the same event. Each retry can call the tool again.</p>
+    <p>For a refund, a second call means <strong>the customer is paid back twice</strong>. The same goes for orders, emails and payments.</p>
+
+    <h2>The fix: a guard with a record book</h2>
+    <p>LoopIdempotency wraps a tool in a guard. The guard keeps a record book with one line per <em>real-world operation</em>, such as "refund #1001 for customer Acme". Before the tool runs, the guard checks the book:</p>
+
+    <table class="plain">
+      <thead><tr><th>What the guard sees</th><th>What it does</th><th>You will see</th></tr></thead>
+      <tbody>
+        <tr><td>A new operation</td><td>Writes it in the book, runs the tool once, saves the receipt.</td><td><span class="badge b-ok">EXECUTED</span></td></tr>
+        <tr><td>Same operation, already finished</td><td>Does <strong>not</strong> run the tool. Hands back the saved receipt.</td><td><span class="badge b-info">REPLAYED</span></td></tr>
+        <tr><td>Same refund ID, but different details (say another amount)</td><td>Refuses. Something is wrong with the request.</td><td><span class="badge b-bad">CONFLICT</span></td></tr>
+        <tr><td>Same operation, still running or outcome unclear</td><td>Refuses to run it again, because running it again could cause the duplicate.</td><td><span class="badge b-bad">BLOCKED</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>The one rule behind everything:</strong> when the guard is unsure whether something already happened, it <em>stops and waits for a human</em>. It never guesses. A blocked request is annoying. A double refund is worse.
+    </div>
+
+    <h2>The four states of an operation</h2>
+    <div class="cards">
+      <div class="card s-IN_PROGRESS"><h3>IN_PROGRESS</h3><p class="tag">Working on it</p><p>The tool is running right now. Other copies of the same request wait outside.</p></div>
+      <div class="card s-COMPLETED"><h3>COMPLETED</h3><p class="tag">Done, receipt saved</p><p>It worked. Repeats get the saved receipt. The record expires after a time you choose.</p></div>
+      <div class="card s-FAILED"><h3>FAILED</h3><p class="tag">Proven: nothing happened</p><p>Only used when the tool says for certain that no side effect occurred. Even then, a person must allow a retry.</p></div>
+      <div class="card s-UNKNOWN"><h3>UNKNOWN</h3><p class="tag">We cannot tell</p><p>An error, a timeout or a crash. The refund may or may not have happened. Locked until a person checks the real system.</p></div>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 760 250" role="img" aria-labelledby="diagram-title" class="diagram">
+        <title id="diagram-title">How an operation moves between states</title>
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+        <circle cx="12" cy="120" r="5" class="dot"/>
+        <line x1="17" y1="120" x2="40" y2="120" class="edge" marker-end="url(#arrow)"/>
+        <rect x="42" y="95" width="140" height="50" rx="8" class="box s-IN_PROGRESS"/><text x="112" y="125" class="node">IN_PROGRESS</text>
+        <rect x="330" y="10" width="160" height="50" rx="8" class="box s-COMPLETED"/><text x="410" y="40" class="node">COMPLETED</text>
+        <rect x="330" y="95" width="160" height="50" rx="8" class="box s-FAILED"/><text x="410" y="125" class="node">FAILED</text>
+        <rect x="330" y="185" width="160" height="50" rx="8" class="box s-UNKNOWN"/><text x="410" y="215" class="node">UNKNOWN</text>
+        <rect x="640" y="95" width="115" height="50" rx="8" class="box plainbox"/><text x="697" y="125" class="node">Fresh start</text>
+        <line x1="182" y1="108" x2="328" y2="40" class="edge" marker-end="url(#arrow)"/><text x="190" y="62" class="note">worked</text>
+        <line x1="182" y1="120" x2="328" y2="120" class="edge" marker-end="url(#arrow)"/><text x="200" y="114" class="note">proven no effect</text>
+        <line x1="182" y1="132" x2="328" y2="205" class="edge" marker-end="url(#arrow)"/><text x="40" y="200" class="note">error, timeout, crash</text>
+        <line x1="410" y1="185" x2="410" y2="147" class="edge" marker-end="url(#arrow)"/><text x="402" y="170" class="note note-end">person: nothing happened</text>
+        <path d="M490 210 H515 V35 H492" class="edge fill-none" marker-end="url(#arrow)"/><text x="523" y="200" class="note">person: it did happen</text>
+        <line x1="490" y1="120" x2="638" y2="120" class="edge" marker-end="url(#arrow)"/><text x="523" y="113" class="note">person: retry</text>
+      </svg>
+      <figcaption>Arrows labelled "person" only happen when a human operator decides. The guard never moves an operation out of a doubtful state by itself, not even after a timeout.</figcaption>
+    </figure>
+
+    <h2>Messages you may meet</h2>
+    <table class="plain">
+      <thead><tr><th>Code</th><th>In plain English</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td><code>CONFLICT</code></td><td>Same operation ID, different details.</td><td>Fix the caller. Each operation ID must always mean the same request.</td></tr>
+        <tr><td><code>BLOCKED</code></td><td>Already running, or an earlier attempt left the outcome unclear (or failed and not yet released).</td><td>Wait if it is running. Otherwise a person inspects it.</td></tr>
+        <tr><td><code>UNKNOWN</code></td><td>This attempt errored or timed out. The operation is now locked.</td><td>Check the real system (payment provider), then reconcile.</td></tr>
+        <tr><td><code>CONFIRMED_FAILURE</code></td><td>The tool proved nothing happened.</td><td>A person releases the record, then it may be retried.</td></tr>
+        <tr><td><code>STALE</code></td><td>The record changed underneath this attempt (for example a lease ran out). The attempt is discarded.</td><td>Inspect the record before doing anything.</td></tr>
+        <tr><td><code>STORAGE</code>, <code>AUDIT</code></td><td>The record book or the audit callback broke.</td><td>Fix the infrastructure. The guard fails closed and does not rerun anything.</td></tr>
+        <tr><td><code>INVALID_INPUT</code></td><td>Arguments or settings are not plain JSON or are out of range.</td><td>Fix the input.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Be honest about the limits</h2>
+    <ul class="limits">
+      <li><strong>Memory only.</strong> The record book lives in one running process. If the program restarts, the book is gone and nothing is protected.</li>
+      <li><strong>One process.</strong> Two servers each have their own book. There is no shared or distributed storage yet.</li>
+      <li><strong>Not "exactly once".</strong> The guard cannot see inside the payment provider. Use the provider's own idempotency key as well.</li>
+      <li><strong>A timeout does not cancel the work.</strong> The tool may still finish after the guard gave up on it. Try the "too slow" experiment to watch this happen.</li>
+      <li><strong>It is not a permissions system.</strong> Check that the caller is allowed to act before every call, including replays.</li>
+    </ul>
+
+    <h2>Who does what</h2>
+    <table class="plain">
+      <thead><tr><th>Who</th><th>Job</th></tr></thead>
+      <tbody>
+        <tr><td>Your application</td><td>Authenticates the user, chooses the customer (<em>tenant</em>) and a stable operation ID, checks permissions, owns the secret.</td></tr>
+        <tr><td>This library</td><td>Claims the operation, runs the tool once, saves a non-secret receipt, blocks doubtful repeats, records audit events.</td></tr>
+        <tr><td>A human operator</td><td>Investigates UNKNOWN operations against the real system and records the true outcome. This should never be an agent-controlled tool.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Using it in code</h2>
+    <pre><code>import { Tool } from 'openloops/tools';
+import { InMemoryIdempotencyStore, withIdempotency } from 'loop-idempotency';
+
+const store = new InMemoryIdempotencyStore();   // the record book (share one per process)
+
+const protectedTool = withIdempotency(refundTool, {
+  store,
+  hashSecret: '...a long random secret your service owns...',
+  key: (args, context) =&gt; ({
+    tenantId: context.actor.userId,             // WHO: the customer boundary
+    operation: 'issue_refund:v1',               // WHAT kind of action
+    operationId: args.refundId,                 // WHICH one: a stable business ID, not an LLM call ID
+  }),
+  ttlMs: 86_400_000,                            // keep receipts for 24 hours
+});
+// Give protectedTool to your agent instead of refundTool.</code></pre>
+    <p>The <em>Try it live</em> tab runs this same engine, with fake refunds and no real money.</p>
+
+    <h2>Commands</h2>
+    <table class="plain">
+      <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm run ui</code></td><td>Opens this guide at <code>http://127.0.0.1:4173</code>.</td></tr>
+        <tr><td><code>npm run example</code></td><td>Runs the double-refund demo in the terminal.</td></tr>
+        <tr><td><code>npm test</code></td><td>Runs the automated tests.</td></tr>
+        <tr><td><code>npm run check</code></td><td>Runs every check required before a release.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Words you may trip over</h2>
+    <dl class="glossary">
+      <dt>Idempotent</dt><dd>Doing it twice has the same effect as doing it once.</dd>
+      <dt>Tenant</dt><dd>One customer or organization. Operations from different tenants never see each other, even with the same operation ID.</dd>
+      <dt>Lease</dt><dd>A time limit on "I am working on this". When it runs out the record becomes UNKNOWN. It never permits a rerun.</dd>
+      <dt>TTL</dt><dd>How long a finished receipt is kept. After that, the same operation ID would run again, so choose a TTL longer than any realistic retry.</dd>
+      <dt>HMAC / hash secret</dt><dd>A keyed fingerprint. The book stores fingerprints, never the raw refund details.</dd>
+      <dt>Fencing token and version</dt><dd>A ticket number on each record. An update only succeeds if it quotes the current ticket, so a slow old worker cannot overwrite a newer decision.</dd>
+      <dt>Reconcile</dt><dd>A human settles an UNKNOWN operation after checking the real system and confirming the old worker has stopped.</dd>
+      <dt>Replay</dt><dd>Returning the saved receipt instead of running the tool again.</dd>
+    </dl>
+    <p class="next"><a class="button" href="#try">Next: try it with fake refunds</a></p>
+  </div>
+</section>
+
+<!-- ============ TRY IT ============ -->
+<section id="tab-try" class="tab" hidden>
+  <div class="wide">
+    <p class="lead">Everything here is fake and local: fake customers, fake refunds, no network, no database. The engine behind the buttons is the real library code. Pick an experiment, or send your own request.</p>
+
+    <h2>Experiments</h2>
+    <div id="experiments" class="exp-grid"></div>
+
+    <div class="grid">
+      <div class="col">
+        <h2>Send your own request</h2>
+        <form id="send-form" class="form" autocomplete="off">
+          <label>Customer (tenant)<input name="tenant" value="acme" required pattern="[A-Za-z0-9._:\-]{1,64}"></label>
+          <label>Refund ID <small>the stable business operation ID</small><input name="refundId" value="refund-1001" required pattern="[A-Za-z0-9._:\-]{1,64}"></label>
+          <label>Amount in cents<input name="amount" type="number" min="1" max="1000000" step="1" value="1000" required></label>
+          <label>What happens inside the payment backend?
+            <select name="behavior">
+              <option value="succeed">It works and issues the refund</option>
+              <option value="confirmed-failure">It fails, and proves nothing happened</option>
+              <option value="error-after-effect">It issues the refund, then the connection drops</option>
+              <option value="error-before-effect">The connection drops before any refund</option>
+              <option value="slow">It is too slow (longer than the timeout)</option>
+            </select>
+          </label>
+          <label>Identical requests sent at the same instant<input name="copies" type="number" min="1" max="10" step="1" value="1" required></label>
+          <div class="row"><button type="submit" class="primary">Send request</button><button type="button" id="reset" class="secondary">Reset everything</button></div>
+        </form>
+        <p class="hint">Settings: timeout <span id="s-timeout"></span>, lease <span id="s-lease"></span>.</p>
+
+        <h2>What happened <small>(newest at the top)</small></h2>
+        <ol id="feed" class="feed" aria-live="polite"><li class="empty">Nothing yet. Run an experiment.</li></ol>
+      </div>
+
+      <div class="col">
+        <h2>The guard's record book</h2>
+        <p class="hint">One card per operation. This is what the library believes.</p>
+        <div id="records" class="records"></div>
+
+        <h2>The real world (fake ledger)</h2>
+        <p class="hint">Refunds that truly happened in the pretend payment system. This is the truth the guard cannot see.</p>
+        <div id="ledger" class="ledger"></div>
+
+        <h2>Audit trail</h2>
+        <p class="hint">What the library reports to an optional audit callback. Only hashed IDs, never refund details.</p>
+        <ol id="events" class="events"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section id="tab-docs" class="tab" hidden>
+  <div class="docs-layout">
+    <aside id="doc-list" aria-label="Documents"></aside>
+    <article id="doc-body" class="prose doc"><p class="hint">Loading documents...</p></article>
+  </div>
+</section>
+</main>
+
+<footer>Local learning tool. Synthetic data only. Nothing here leaves your computer. Not part of the published package.</footer>
+<script src="/app.js"></script>
+</body>
+</html>

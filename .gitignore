@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.build/
+.audit/
+.npm-cache/
+*.tgz
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
